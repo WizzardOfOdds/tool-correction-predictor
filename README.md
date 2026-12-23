@@ -1,5 +1,8 @@
 # tool-correction-predictor
 
+**AI die correction for aluminium extrusion:** a machine-learning model
+suggests how to correct a die before its first trial.
+
 *Built with the help of Claude Code.*
 
 Every new aluminium extrusion die gets a trial run, and the first trial is
@@ -8,13 +11,30 @@ out bent or wavy, and a toolmaker corrects the die by hand, lengthening or
 shortening the bearing surfaces. Then the die is tried again. Each loop costs
 press time, material and days.
 
-The idea comes from an internship in aluminium tooling. The corrections
+The idea comes from an internship in aluminium tooling in 2025. The corrections
 aren't random: they depend on the alloy, the wall thicknesses and the shape.
 Toolmakers carry that knowledge in their heads. If a shop has logged past
 dies together with the corrections they needed, a model can suggest a
 pre-correction before the first trial.
 
 This repo is a toy version of that, on synthetic data.
+
+## The machine learning
+
+This is supervised machine learning on tabular data, built with
+scikit-learn. No language model is involved.
+
+- **Input:** alloy, wall thicknesses, profile size and shape, hollow or
+  solid, process settings and the toolmaker.
+- **Output:** the correction the die will probably need, in mm, with a range.
+- **Models compared:** the average of past dies as a baseline, ridge
+  regression and gradient boosting (`HistGradientBoostingRegressor`), each
+  scored by cross-validation.
+- **Uncertainty:** two quantile models give the range, calibrated on
+  held-out dies (conformalised quantile regression).
+
+The training data is synthetic, so the results show how the method behaves,
+not how accurate it would be on a real press.
 
 ## Results
 
@@ -55,7 +75,7 @@ pip install -e .[dev]
 python -m diecorr.evaluate --plot         # tables above + learning curve
 python -m diecorr.predict --alloy 6082 --wall-min 1.8 --wall-ratio 2.5 \
     --circle 160 --shape-factor 5.5 --hollow --toolmaker B
-expected correction: 1.68 mm (80 % band 1.13 to 2.08 mm, from 400 past dies)
+expected correction: 1.80 mm (80 % band 1.18 to 2.14 mm, from 400 past dies)
 pytest
 ```
 
